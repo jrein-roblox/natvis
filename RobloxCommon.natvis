@@ -1,0 +1,890 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+
+  <Type Name="RBX::AnimationDataFrame">
+	  <Expand HideRawView="0">
+		  <Item Name="[size]">mDefinition._Ptr->mRig._Ptr->entts.entities._Mypair._Myval2._Mylast - mDefinition._Ptr->mRig._Ptr->entts.entities._Mypair._Myval2._Myfirst</Item>
+		  <CustomListItems>
+			  <Variable Name="i" InitialValue="2"/>
+			  <Variable Name="entId" InitialValue="0"/>
+			  <Variable Name="rotIndex" InitialValue="0"/>
+			  <Variable Name="label" InitialValue="1"/>
+			  <Variable Name="filter" InitialValue="1"/>
+			  <Variable Name="filterBlock" InitialValue="(uint32_t)0"/>
+			  <Variable Name="filterBits" InitialValue="(uint32_t)0"/>
+			  <Variable Name="dummy" InitialValue="true"/>
+			  <Variable Name="entCount" InitialValue="mDefinition._Ptr->mRig._Ptr->entts.entities._Mypair._Myval2._Mylast - mDefinition._Ptr->mRig._Ptr->entts.entities._Mypair._Myval2._Myfirst"/>
+			  <Variable Name="rotDof" InitialValue ="0"/>
+			  <Variable Name="transDof" InitialValue ="0"/>
+			  <Variable Name="weightDof" InitialValue ="0"/>
+			  <Variable Name="EERotDof" InitialValue ="0"/>
+			  <Variable Name="EETransDof" InitialValue ="0"/>
+			  <Variable Name="EEWeightDof" InitialValue ="0"/>
+			  <Variable Name ="FacsDof" InitialValue="0"/>
+
+			  <Variable Name="RotCon" InitialValue = "false"/>
+			  <Variable Name="TransCon" InitialValue = "false"/>
+			  <Variable Name="WeightCon" InitialValue = "false"/>
+			  <Variable Name="EeffTCon" InitialValue = "false"/>
+			  <Variable Name="EeffRCon" InitialValue = "false"/>
+			  <Variable Name="EeffWCon" InitialValue = "false"/>
+			  <Variable Name="FacsNameCon" InitialValue = "false"/>
+			  <Variable Name="FacsValueCon" InitialValue = "false"/>
+			  <Variable Name="LabelCon" InitialValue = "false"/>
+			  <Variable Name="EntCon" InitialValue = "false"/>
+			  <Loop>
+				  <Exec>entId=mDefinition._Ptr->mRig._Ptr->entts.entities[i].id</Exec>
+				  <Exec>filterBlock = (mReadFilter.data[entId/32] &gt;&gt; (entId%32))</Exec>
+				  <Exec>dummy = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1))</Exec>
+				  <Exec>label = mDefinition._Ptr->mRig._Ptr->label.componentVector[entId - 1]</Exec>
+
+				  <Break Condition="i >= entCount"/>
+
+
+				  <Exec>rotDof=mDefinition._Ptr->mRig._Ptr->articulatedJoint.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->articulatedJoint.componentVector[entId - 1]._Value.rotationDofIndex:-1</Exec>
+				  <Exec>filterBlock = (rotDof &gt; -1) ? (mReadFilter.data[rotDof/32] &gt;&gt; (rotDof%32)):0</Exec>
+				  <Exec>rotDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? rotDof : -1</Exec>
+				  <!-- Ideally the filterBlock check would be simply (filterBlock &amp; 0x1), however Natvis is not evaluating that properly-->
+
+				  <Exec>transDof=mDefinition._Ptr->mRig._Ptr->articulatedJoint.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->articulatedJoint.componentVector[entId - 1]._Value.translationDofIndex:-1</Exec>
+				  <Exec>filterBlock = (transDof &gt; -1) ? (mReadFilter.data[transDof/32] &gt;&gt; (transDof%32)):0</Exec>
+				  <Exec>transDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? transDof : -1</Exec>
+
+				  <Exec>weightDof=mDefinition._Ptr->mRig._Ptr->weight.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->weight.componentVector[entId - 1]._Value.weightTotalDofIndex:-1</Exec>
+				  <Exec>filterBlock = (weightDof &gt; -1) ? (mReadFilter.data[weightDof/32] &gt;&gt; (weightDof%32)):0</Exec>
+				  <Exec>weightDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? weightDof : -1</Exec>
+
+
+
+				  <Exec>EERotDof=mDefinition._Ptr->mRig._Ptr->endEffectorRotationConstraint.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->endEffectorRotationConstraint.componentVector[entId - 1]._Value.rotationConstraintDofIndex:-1</Exec>
+				  <Exec>filterBlock = (EERotDof &gt; -1) ? (mReadFilter.data[EERotDof/32] &gt;&gt; (EERotDof%32)):0</Exec>
+				  <Exec>EERotDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? EERotDof : -1</Exec>
+
+				  <Exec>EETransDof=mDefinition._Ptr->mRig._Ptr->endEffectorTranslationConstraint.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->endEffectorTranslationConstraint.componentVector[entId - 1]._Value.translationConstraintDofIndex:-1</Exec>
+				  <Exec>filterBlock = (EETransDof &gt; -1) ? (mReadFilter.data[EETransDof/32] &gt;&gt; (EETransDof%32)):0</Exec>
+				  <Exec>EETransDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? EETransDof : -1</Exec>
+
+				  <Exec>EEWeightDof=mDefinition._Ptr->mRig._Ptr->endEffectorWeight.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->endEffectorWeight.componentVector[entId - 1]._Value.weightTotalDofIndex:-1</Exec>
+				  <Exec>filterBlock = (EEWeightDof &gt; -1) ? (mReadFilter.data[EEWeightDof/32] &gt;&gt; (EEWeightDof%32)):0</Exec>
+				  <Exec>EEWeightDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? EEWeightDof : -1</Exec>
+
+				  <Exec>FacsDof=mDefinition._Ptr->mRig._Ptr->facsControl.componentVector[entId - 1]._Has_value?mDefinition._Ptr->mRig._Ptr->facsControl.componentVector[entId - 1]._Value.facDofIndex:-1</Exec>
+				  <Exec>filterBlock = (FacsDof &gt; -1) ? (mReadFilter.data[FacsDof/32] &gt;&gt; (FacsDof%32)):0</Exec>
+				  <Exec>FacsDof = (filterBlock != ((filterBlock &gt;&gt; 1) &lt;&lt; 1)) ? FacsDof : -1</Exec>
+
+				  <Exec>RotCon = rotDof >= 0</Exec>
+				  <Exec>TransCon=transDof >= 0</Exec>
+				  <Exec>WeightCon=weightDof >= 0 &amp;&amp; *(float*)&amp;((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[weightDof].bufferOffset] &lt; 1.0</Exec>
+				  <Exec>EeffTCon=EETransDof >= 0</Exec>
+				  <Exec>EeffRCon=EERotDof >= 0</Exec>
+				  <Exec>EeffWCon=EEWeightDof >= 0 &amp;&amp; ((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[EEWeightDof].bufferOffset] &lt; 1.0</Exec>
+				  <Exec>FacsNameCon=FacsDof >= 0 &amp;&amp; FacsDof >= 0</Exec>
+				  <Exec>FacsValueCon=FacsDof >= 0 &amp;&amp; ((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[FacsDof].bufferOffset] > 0.0</Exec>
+				  <Exec>LabelCon = label != 0 </Exec>
+				  <Exec>EntCon = RotCon || TransCon || WeightCon || EeffTCon || EeffRCon || EeffWCon || FacsNameCon || FacsValueCon || LabelCon</Exec>
+
+
+				  <!--<Item Name="ENT_ID" Condition="EntCon">entId</Item>-->
+				  <Item Name="Label" Condition="LabelCon">	mDefinition._Ptr->mRig._Ptr->label.componentVector[entId - 1]</Item>
+				  <Item Name="Rotation" Condition="RotCon">*(RBX::Quaternion*)&amp;mBuffer.m_buffer[mDefinition._Ptr->mDofs[rotDof].bufferOffset]</Item>
+				  <Item Name="Translation" Condition="TransCon">*(RBX::Vector3*)&amp;mBuffer.m_buffer[mDefinition._Ptr->mDofs[transDof].bufferOffset]</Item>
+				  <Item Name="Weight" Condition="WeightCon">*(float*)&amp;((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[weightDof].bufferOffset]</Item>
+				  <Item Name="EndEffectorTranslation" Condition="EeffTCon">*(RBX::Vector3*)&amp;(mBuffer.m_buffer)[mDefinition._Ptr->mDofs[EETransDof].bufferOffset]</Item>
+				  <Item Name="EndEffectorRotation" Condition="EeffRCon">*(RBX::Quaternion*)&amp;(mBuffer.m_buffer)[mDefinition._Ptr->mDofs[EERotDof].bufferOffset]</Item>
+				  <Item Name="EndEffectorWeight" Condition="EeffWCon">((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[EEWeightDof].bufferOffset]</Item>
+				  <Item Name="FacsName" Condition="FacsNameCon">mDefinition._Ptr->mRig._Ptr->facsControl.componentVector[entId - 1]._Value.facsData.facsName</Item>
+				  <Item Name="FacsValue" Condition="FacsValueCon">((float*)mBuffer.m_buffer)[mDefinition._Ptr->mDofs[FacsDof].bufferOffset]</Item>
+
+				  <Exec>i++</Exec>
+			  </Loop>
+		  </CustomListItems>
+	  </Expand>
+  </Type>
+
+  <!-- ObscureValue -->
+  <Type Name="RBX::ObscureValue&lt;*,*&gt;">
+    <DisplayString Condition="($T2 % 4 == 0) &amp;&amp; sizeof($T1) &lt;= 4">decoded={($T1)(storage.asRaw[0] - (uint32_t)(this))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 1) &amp;&amp; sizeof($T1) &lt;= 4">decoded={($T1)(storage.asRaw[0] ^ (uint32_t)(this))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 2) &amp;&amp; sizeof($T1) &lt;= 4">decoded={($T1)(storage.asRaw[0] + (uint32_t)(this))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 3) &amp;&amp; sizeof($T1) &lt;= 4">decoded={($T1)((uint32_t)(this) - storage.asRaw[0])}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 0) &amp;&amp; sizeof($T1) &lt;= 8">decoded={($T1)(((uintptr_t)(storage.asRaw[1] - (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] - (uint32_t)(this)))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 1) &amp;&amp; sizeof($T1) &lt;= 8">decoded={($T1)(((uintptr_t)(storage.asRaw[1] ^ (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] ^ (uint32_t)(this)))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 2) &amp;&amp; sizeof($T1) &lt;= 8">decoded={($T1)(((uintptr_t)(storage.asRaw[1] + (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] + (uint32_t)(this)))}</DisplayString>
+    <DisplayString Condition="($T2 % 4 == 3) &amp;&amp; sizeof($T1) &lt;= 8">decoded={($T1)(((uintptr_t)((uint32_t)(this) - storage.asRaw[1]) &lt;&lt; 32) | ((uint32_t)(this) - storage.asRaw[0]))}</DisplayString>
+    <Expand>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 0) &amp;&amp; sizeof($T1) &lt;= 4">($T1)(storage.asRaw[0] - (uint32_t)(this))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 1) &amp;&amp; sizeof($T1) &lt;= 4">($T1)(storage.asRaw[0] ^ (uint32_t)(this))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 2) &amp;&amp; sizeof($T1) &lt;= 4">($T1)(storage.asRaw[0] + (uint32_t)(this))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 3) &amp;&amp; sizeof($T1) &lt;= 4">($T1)((uint32_t)(this) - storage.asRaw[0])</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 0) &amp;&amp; sizeof($T1) &gt;= 5 &amp;&amp; sizeof($T1) &lt;= 8">($T1)(((uintptr_t)(storage.asRaw[1] - (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] - (uint32_t)(this)))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 1) &amp;&amp; sizeof($T1) &gt;= 5 &amp;&amp; sizeof($T1) &lt;= 8">($T1)(((uintptr_t)(storage.asRaw[1] ^ (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] ^ (uint32_t)(this)))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 2) &amp;&amp; sizeof($T1) &gt;= 5 &amp;&amp; sizeof($T1) &lt;= 8">($T1)(((uintptr_t)(storage.asRaw[1] + (uint32_t)(this)) &lt;&lt; 32) | (storage.asRaw[0] + (uint32_t)(this)))</Item>
+      <Item Name="[decoded]" Condition="($T2 % 4 == 3) &amp;&amp; sizeof($T1) &gt;= 5 &amp;&amp; sizeof($T1) &lt;= 8">($T1)(((uintptr_t)((uint32_t)(this) - storage.asRaw[1]) &lt;&lt; 32) | ((uint32_t)(this) - storage.asRaw[0]))</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::StringView">
+    <DisplayString>{Data,[Length]s}</DisplayString>
+    <StringView>Data,[Length]s</StringView>
+    <Expand>
+      <Item Name="[size]">Length</Item>
+      <ArrayItems>
+        <Size>Length</Size>
+        <ValuePointer>Data</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::StringLiteral">
+    <DisplayString>{Data,[Length]s}</DisplayString>
+    <StringView>Data,[Length]s</StringView>
+    <Expand>
+      <Item Name="[size]">Length</Item>
+      <ArrayItems>
+        <Size>Length</Size>
+        <ValuePointer>Data</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::SmallString&lt;*&gt;">
+    <DisplayString Condition="Size == 0">&lt;empty&gt;</DisplayString>
+    <DisplayString Condition="Size != 0">{(char*)BeginX,[Size]s}</DisplayString>
+    <StringView Condition="Size != 0">(char*)BeginX,[Size]s</StringView>
+  </Type>
+
+  <Type Name="RBX::ArrayView&lt;*&gt;">
+    <DisplayString Condition="length == 0">empty</DisplayString>
+    <DisplayString Condition="length != 0">{{ size={length} }}</DisplayString>
+    <Expand>
+      <Item Name="[size]">length</Item>
+      <ArrayItems>
+        <Size>length</Size>
+        <ValuePointer>buffer</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::Flyweight&lt;*,*,*&gt;">
+    <DisplayString Condition="ptr">{ptr->innerData.value}</DisplayString>
+    <DisplayString Condition="!ptr">empty</DisplayString>
+  </Type>
+
+  <Type Name="plain_data&lt;*&gt;">
+    <Expand>
+      <ExpandedItem>m_Value</ExpandedItem>
+    </Expand>
+  </Type>
+
+  <!-- Instance -->
+  <!-- This is a convenient view for instances.  It is not inheritable, so just find/cast your type to Instance if needed.-->
+  <Type Name="RBX::Instance" Inheritable="false">
+    <DisplayString >name = {name.ptr->innerData.value}, type = {descriptor->name.str}</DisplayString>
+    <Expand>
+      <Item Name="Parent" Condition="parent">parent,nd</Item>
+      <Item Name="Parent" Condition="!parent">0</Item>
+      <Item Name="Children" Condition="children.object._Ptr">children.object._Ptr,view(simple)</Item>
+      <Item Name="Descriptor">this-&gt;descriptor</Item>
+      <Item Name="archivable" Condition="!archivable">archivable</Item>
+      <Item Name="isParentLocked" Condition="isParentLocked">isParentLocked</Item>
+      <Item Name="isSettingParent" Condition="isSettingParent">isSettingParent</Item>
+      <Item Name="onDemandPtr" Condition="onDemandPtr._Mypair._Myval2">onDemandPtr</Item>
+      <Item Name="ancestryChangedSignal" Condition="ancestryChangedSignal.slots.px">ancestryChangedSignal</Item>
+      <Item Name="propertyChangedSignal" Condition="propertyChangedSignal.slots.px">propertyChangedSignal</Item>
+      <Item Name="combinedSignal" Condition="combinedSignal.slots.px">combinedSignal</Item>
+    </Expand>
+  </Type>
+
+  <!-- Current natvis doesn't allow derived types -->
+  <Type Name="RBX::Instance" Inheritable="true" Priority="MediumLow">
+    <DisplayString >name = {name.ptr->innerData.value}, type = {descriptor->name.str}</DisplayString>
+  </Type>
+
+  <!-- This is used so Children can be listed conveniently -->
+  <!-- VS 2019 -->
+  <Type Name="std::shared_ptr&lt;RBX::Instance&gt;" Priority="MediumLow">
+    <DisplayString Condition="_Mypair._Myval2 == 0">empty</DisplayString>
+    <DisplayString Condition="_Mypair._Myval2 != 0">{_Mypair._Myval2,nd}</DisplayString>
+    <Expand>
+      <Item Name="[Instance]" Condition="_Mypair._Myval2">_Mypair._Myval2,nd</Item>
+      <Item Name="[MostDerived]" Condition="_Mypair._Myval2">_Mypair._Myval2,d</Item>
+    </Expand>
+  </Type>
+  <!-- VS 2022 -->
+  <Type Name="std::shared_ptr&lt;RBX::Instance&gt;">
+    <DisplayString Condition="_Ptr == 0">empty</DisplayString>
+    <DisplayString Condition="_Ptr != 0">{_Ptr,nd}</DisplayString>
+    <Expand>
+      <Item Name="[Instance]" Condition="_Ptr">_Ptr,nd</Item>
+      <Item Name="[MostDerived]" Condition="_Ptr">_Ptr,d</Item>
+    </Expand>
+  </Type>
+
+  <!-- RakNet -->
+  <Type Name="RakNet::SystemAddress">
+    <DisplayString Condition="address.addr4.sin_family == 2">{address.addr4.sin_addr.S_un.S_un_w.s_w1&amp;0xFF,i}.{address.addr4.sin_addr.S_un.S_un_w.s_w1/0x100,i}.{address.addr4.sin_addr.S_un.S_un_w.s_w2&amp;0xFF,i}.{address.addr4.sin_addr.S_un.S_un_w.s_w2/0x100,i}:{address.addr4.sin_port,i}</DisplayString>
+    <DisplayString Condition="address.addr4.sin_family != 2">[{address.addr6.sin6_addr.u.Word[0],x}{address.addr6.sin6_addr.u.Word[1],x}:{address.addr6.sin6_addr.u.Word[2],x}{address.addr6.sin6_addr.u.Word[3],x}:{address.addr6.sin6_addr.u.Word[4],x}{address.addr6.sin6_addr.u.Word[5],x}:{address.addr6.sin6_addr.u.Word[6],x}{address.addr6.sin6_addr.u.Word[7],x}:{address.addr6.sin6_addr.u.Word[8],x}{address.addr6.sin6_addr.u.Word[9],x}:{address.addr6.sin6_addr.u.Word[10],x}{address.addr6.sin6_addr.u.Word[11],x}:{address.addr6.sin6_addr.u.Word[12],x}{address.addr6.sin6_addr.u.Word[13],x}:{address.addr6.sin6_addr.u.Word[14],x}{address.addr6.sin6_addr.u.Word[15],x}:%{address.addr6.sin6_scope_id,i}]:{address.addr6.sin6_port,i}</DisplayString>
+  </Type>
+
+  <Type Name="RBX::Name">
+    <DisplayString>{str}</DisplayString>
+    <StringView>str,na</StringView>
+  </Type>
+
+  <Type Name="RBX::ProtectedString">
+        <DisplayString>{sharedSource.flyweight.ptr->innerData.value.contents}</DisplayString>
+  </Type>
+
+  <Type Name="RBX::Reflection::Variant">
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Void'>void</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Int'>{*(int*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Int64'>{*(__int64*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Bool'>{*(bool*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Float'>{*(float*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Double'>{*(double*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Region3'>Region3 {*(RBX::Region3*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Region3Int16'>Region3int16 {*(RBX::Region3int16*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Vector2'>Vector2 {*(RBX::Vector2*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Vector2Int16'>Vector2int16 {*(RBX::Vector2int16*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Vector3'>Vector3 {*(RBX::Vector3*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Vector3Int16'>Vector3int16 {*(RBX::Vector3int16*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Color3'>Color3 {*(RBX::Color3*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_EventInstance'>RBXScriptSignal [{((RBX::Lua::EventInstance*)(&amp;value.data[0]))->eventInfo}]</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_Enum'>Enum [{_type->name,sb}::{((RBX::Reflection::EnumDescriptor*)_type)->enumToItem[*(int*)(&amp;value.data[0])]->name,sb}]</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_String'>{*(std::string*)(&amp;value.data[0])}</DisplayString>
+    <DisplayString Condition='_type->reflectionType == ReflectionType_ProtectedString'>ProtectedString {*(RBX::ProtectedString*)(&amp;value.data[0])}</DisplayString>
+    
+    <StringView Condition='_type->reflectionType == ReflectionType_String'>(*(std::string*)(&amp;value.data[0])),na</StringView>
+
+    <Expand>
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Axes'>
+        <DisplayString>RBX::Axes</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Axes'>
+        *(RBX::Axes*)(&amp;value.data[0])
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_SharedTable'>
+        <DisplayString>RBX::SharedTable</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_SharedTable'>
+        ((RBX::SharedTable*)(&amp;value.data[0]))->data._Ptr
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_BrickColor'>
+        <DisplayString>RBX::BrickColor</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_BrickColor'>
+        *(RBX::BrickColor*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_CatalogSearchParams'>
+        <DisplayString>RBX::CatalogSearchParams</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_CatalogSearchParams'>
+        *(RBX::CatalogSearchParams*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_CoordinateFrame'>
+        <DisplayString>RBX::CoordinateFrame</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_CoordinateFrame'>
+        *(RBX::CoordinateFrame*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_ColorSequenceKeypoint'>
+        <DisplayString>RBX::ColorSequenceKeypoint</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_ColorSequenceKeypoint'>
+        *(RBX::ColorSequenceKeypoint*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Connection'>
+        <DisplayString>rbx::signals::connection</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Connection'>
+        *(rbx::signals::connection*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[type]" Condition='_type->reflectionType == ReflectionType_DateTime'>
+        <DisplayString>RBX::DateTime</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_DateTime'>
+        *(RBX::DateTime*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_EventInstance'>
+        <DisplayString>RBX::Lua::EventInstance</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_EventInstance'>
+        *(RBX::Lua::EventInstance*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Enum'>
+        <DisplayString>RBX::Reflection::EnumDesc&lt;{_type->name,sb}&gt;</DisplayString>
+      </Synthetic>
+      <Synthetic Name="[Enum Value]" Condition='_type->reflectionType == ReflectionType_Enum'>
+        <DisplayString>{((RBX::Reflection::EnumDescriptor*)_type)->enumToItem[*(int*)(&amp;value.data[0])]->name,sb}</DisplayString>
+      </Synthetic>
+      <Synthetic Name="[As Int]" Condition='_type->reflectionType == ReflectionType_Enum'>
+        <DisplayString>{*(int*)(&amp;value.data[0])}</DisplayString>
+      </Synthetic>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_DockWidgetPluginGuiInfo'>
+        <DisplayString>RBX::DockWidgetPluginGuiInfo</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_DockWidgetPluginGuiInfo'>
+        *(RBX::DockWidgetPluginGuiInfo*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Faces'>
+        <DisplayString>RBX::Faces</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Faces'>
+        *(RBX::Faces*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Font'>
+        <DisplayString>RBX::Text::FontInfo</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Font'>
+        *(RBX::Text::FontInfo*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Void'>
+        <DisplayString>void</DisplayString>
+      </Synthetic>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Int'>
+        <DisplayString>int</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_Int'>
+        *(int*)(&amp;value.data[0])
+      </Item>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Int64'>
+        <DisplayString>int64</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_Int64'>
+        *(__int64*)(&amp;value.data[0])
+      </Item>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Bool'>
+        <DisplayString>bool</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_Bool'>
+        *(bool*)(&amp;value.data[0])
+      </Item>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Float'>
+        <DisplayString>float</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_Float'>
+        *(float*)(&amp;value.data[0])
+      </Item>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Double'>
+        <DisplayString>double</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_Double'>
+        *(double*)(&amp;value.data[0])
+      </Item>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_String'>
+        <DisplayString>string</DisplayString>
+      </Synthetic>
+      <Item Name="[Value]" Condition='_type->reflectionType == ReflectionType_String'>
+        (*(std::string*)(&amp;value.data[0])),na
+      </Item>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_ColorSequence'>
+        <DisplayString>RBX::ColorSequence</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_ColorSequence'>
+        *(RBX::ColorSequence*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_FloatCurveKey'>
+        <DisplayString>RBX::FloatCurveKey</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_FloatCurveKey'>
+        *(RBX::FloatCurveKey*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Instance'>
+        <DisplayString>Instance</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Instance'>
+        (RBX::Instance*)((std::shared_ptr&lt;void&gt;*)(&amp;value.data[0]))->_Ptr
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_NumberSequence'>
+        <DisplayString>RBX::NumberSequence</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_NumberSequence'>
+        *(RBX::NumberSequence*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_NumberSequenceKeypoint'>
+        <DisplayString>RBX::NumberSequenceKeypoint</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_NumberSequenceKeypoint'>
+        *(RBX::NumberSequenceKeypoint*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_NumberRange'>
+        <DisplayString>RBX::NumberRange</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_NumberRange'>
+        *(RBX::NumberRange*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_OverlapParams'>
+        <DisplayString>RBX::LuaOverlapParams</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_OverlapParams'>
+        *(RBX::LuaOverlapParams*)(&amp;value.data[0])
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_PathWaypoint'>
+        <DisplayString>RBX::PathWaypoint</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_PathWaypoint'>
+        (RBX::PathWaypoint::WayPointData*)((std::shared_ptr&lt;void&gt;*)(&amp;value.data[0]))->_Ptr
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_PhysicalProperties'>
+        <DisplayString>RBX::PhysicalProperties</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_PhysicalProperties'>
+        *(RBX::PhysicalProperties*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_ProtectedString'>
+        <DisplayString>RBX::ProtectedString</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_ProtectedString'>
+        *(RBX::ProtectedString*)(&amp;value.data[0])
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Random'>
+        <DisplayString>RBX::Random</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Random'>
+        *(RBX::Random*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Rect2d'>
+        <DisplayString>RBX::Rect2D</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Rect2d'>
+        *(RBX::Rect2D*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Ray'>
+        <DisplayString>RBX::Ray</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Ray'>
+        *(RBX::Ray*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_RaycastParams'>
+        <DisplayString>RBX::LuaRaycastParams</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_RaycastParams'>
+        *(RBX::LuaRaycastParams*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_RaycastResult'>
+        <DisplayString>RBX::LuaRaycastResult</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_RaycastResult'>
+        *(RBX::LuaRaycastResult*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Region3'>
+        <DisplayString>RBX::Region3</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Region3'>
+        *(RBX::Region3*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Region3Int16'>
+        <DisplayString>RBX::Region3int16</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Region3Int16'>
+        *(RBX::Region3int16*)(&amp;value.data[0])
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_RotationCurveKey'>
+        <DisplayString>RBX::RotationCurveKey</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_RotationCurveKey'>
+        *(RBX::RotationCurveKey*)(&amp;value.data[0])
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_TweenInfo'>
+        <DisplayString>RBX::TweenInfo</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_TweenInfo'>
+        *(RBX::TweenInfo*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Vector2Int16'>
+        <DisplayString>RBX::Vector2int16</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Vector2Int16'>
+        *(RBX::Vector2int16*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Vector2'>
+        <DisplayString>RBX::Vector2</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Vector2'>
+        *(RBX::Vector2*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Vector3'>
+        <DisplayString>RBX::Vector3</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Vector3'>
+        *(RBX::Vector3*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Vector3Int16'>
+        <DisplayString>RBX::Vector3int16</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Vector3Int16'>
+        *(RBX::Vector3int16*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Color3'>
+        <DisplayString>RBX::Color3</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_Color3'>
+        *(RBX::Color3*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_Tuple'>
+        <DisplayString>RBX::Reflection::Tuple</DisplayString>
+      </Synthetic>
+      <Item Name="[Tuple Values]" Condition='_type->reflectionType == ReflectionType_Tuple'>
+        (*(std::shared_ptr&lt;RBX::Reflection::Tuple&gt;*)(&amp;value.data[0]))._Ptr->values
+      </Item>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_DescribedBase'>
+        <DisplayString>RBX::Reflection::DescribedBase</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_DescribedBase'>
+        (RBX::Reflection::DescribedBase*)((std::shared_ptr&lt;void&gt;*)(&amp;value.data[0]))->_Ptr
+      </ExpandedItem>
+      
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_ValueTable'>
+        <DisplayString>ValueTable</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_ValueTable'>
+        (RBX::Reflection::ValueTable*)((std::shared_ptr&lt;void&gt;*)(&amp;value.data[0]))->_Ptr
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_ValueArray'>
+        <DisplayString>ValueArray</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_ValueArray'>
+        (RBX::Reflection::ValueArray*)((std::shared_ptr&lt;void&gt;*)(&amp;value.data[0]))->_Ptr
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_UDim'>
+        <DisplayString>RBX::UDim</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_UDim'>
+        *(RBX::UDim*)(&amp;value.data[0])
+      </ExpandedItem>
+
+      <Synthetic Name="[Type]" Condition='_type->reflectionType == ReflectionType_UDim2'>
+        <DisplayString>RBX::UDim2</DisplayString>
+      </Synthetic>
+      <ExpandedItem Condition='_type->reflectionType == ReflectionType_UDim2'>
+        *(RBX::UDim2*)(&amp;value.data[0])
+      </ExpandedItem>
+
+    </Expand>
+  </Type>
+  
+  <!-- RBX::Lua types -->
+  <Type Name="RBX::Lua::EventInfo">
+    <DisplayString>{ownerClassName->str,sb}.{eventName->str,sb}</DisplayString>
+  </Type>
+
+  <!-- Descriptors -->
+  <!-- 2017:  feel free to update these if there is more useful info.-->
+  <Type Name="RBX::Reflection::Descriptor">
+    <DisplayString>{name.str}</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::EnumDescriptor">
+    <DisplayString>{name.str} (Enum)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::ClassDescriptor">
+    <DisplayString>{name.str} (Class)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::PropertyDescriptor">
+    <DisplayString>{name.str} (Property)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::RefPropertyDescriptor">
+    <DisplayString>{name.str} (Ref Property)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::Type">
+    <DisplayString Condition='!strcmp(name.str._Mypair._Myval2._Bx._Buf, tag.str._Mypair._Myval2._Bx._Buf)'>{name.str} (Type)</DisplayString>
+    <DisplayString Condition= 'strcmp(name.str._Mypair._Myval2._Bx._Buf, tag.str._Mypair._Myval2._Bx._Buf)'>{name.str} {tag.str} (Type)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::FunctionDescriptor">
+    <DisplayString>{name.str} (Function)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::YieldFunctionDescriptor">
+    <DisplayString>{name.str} (Yield Function)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::EventDescriptor">
+    <DisplayString>{name.str} (Event)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::CallbackDescriptor">
+    <DisplayString>{name.str} (Callback)</DisplayString>
+  </Type>
+  <!-- this only seems  to work when the descriptor isn't known.
+  for pointers, use *desc to get a derived type.
+  <Type Name="RBX::Reflection::MemberDescriptor">
+    <DisplayString>{name.str} (MemberDescriptor)</DisplayString>
+  </Type>-->
+  <Type Name="RBX::Reflection::ClassDescriptor::DescriptorEntry">
+    <DisplayString Condition='type==0'>{desc-&gt;name.str} (Property)</DisplayString>
+    <DisplayString Condition='type==1'>{desc-&gt;name.str} (Event)</DisplayString>
+    <DisplayString Condition='type==2'>{desc-&gt;name.str} (Function)</DisplayString>
+    <DisplayString Condition='type==3'>{desc-&gt;name.str} (YieldFunction)</DisplayString>
+    <DisplayString Condition='type==4'>{desc-&gt;name.str} (Callback)</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::ClassDescriptor::Attributes">
+    <DisplayString>{flags&amp;1 ? "isPublic" : ""} {flags&amp;2 ? "Replicate" : ""} {flags&amp;4 ? "ReplicatePlayer" : ""} {flags&amp;8 ? "canXmlWrite" : ""} {flags&amp;16 ? "isScriptCreateable" : ""}</DisplayString>
+  </Type>
+  <Type Name="RBX::Reflection::Descriptor::Attributes">
+    <DisplayString Condition="isDeprecated">deprecated:  {preferred}</DisplayString>
+    <DisplayString Condition="!isDeprecated">current</DisplayString>
+  </Type>
+  
+  <!-- VS 2019 -->
+  <Type Name="RBX::Network::ServerReplicator" Priority="MediumLow">
+    <DisplayString>ServerReplicator for {(remotePlayer._Mypair._Myval2-&gt;name.ptr->innerData.value)} at {remotePlayerRakNetAddress}</DisplayString>
+  </Type>
+  <!-- VS 2022 -->
+  <Type Name="RBX::Network::ServerReplicator">
+    <DisplayString>ServerReplicator for {(remotePlayer._Ptr-&gt;name.ptr->innerData.value)} at {remotePlayerRakNetAddress}</DisplayString>
+  </Type>
+  <!-- VS 2019 -->
+  <Type Name="RBX::Network::ClientReplicator" Priority="MediumLow">
+    <DisplayString>ClientReplicator for {(players-&gt;localPlayer._Mypair._Myval2-&gt;name.ptr->innerData.value)}</DisplayString>
+  </Type>
+  <!-- VS 2022 -->
+  <Type Name="RBX::Network::ClientReplicator">
+    <DisplayString>ClientReplicator for {(players-&gt;localPlayer._Ptr-&gt;name.ptr->innerData.value)}</DisplayString>
+  </Type>
+
+  <Type Name="RBX::ArrayBase&lt;*&gt;">
+    <DisplayString>{{size={mSize} }}</DisplayString>
+    <Expand>
+      <Item Name="[size]">mSize</Item>
+      <ArrayItems>
+        <Size>mSize</Size>
+        <ValuePointer>mData</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::ArrayDynamic&lt;*&gt;">
+    <DisplayString>{{size={mSize} }}</DisplayString>
+    <Expand>
+      <Item Name="[size]">mSize</Item>
+      <Item Name="[capacity]">mCapacity</Item>
+      <ArrayItems>
+        <Size>mSize</Size>
+        <ValuePointer>mData</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::DenseMap&lt;*,*&gt;">
+    <DisplayString>{{size={NumEntries}, buckets={NumBuckets} }}</DisplayString>
+    <Expand>
+      <Item Name="[size]">NumEntries</Item>
+      <Item Name="[buckets]">NumBuckets</Item>
+      <Item Name="[tombstones]">NumTombstones</Item>
+      <ArrayItems>
+        <Size>NumBuckets</Size>
+        <ValuePointer>Buckets</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::SmallSplitHashMap&lt;*,*,*,*,*,*&gt;">
+    <DisplayString>{{size={impl.itemCount}, capacity={impl.itemLimit}}}</DisplayString>
+    <Expand>
+      <ArrayItems Condition="($T4 &amp; RBX::details::PolicyErasable) == 0">
+        <Size>impl.itemCount</Size>
+        <ValuePointer>impl.items</ValuePointer>
+      </ArrayItems>
+      <CustomListItems Condition="($T4 &amp; RBX::details::PolicyErasable) != 0">
+        <Variable Name="i" InitialValue="0"/>
+        <Variable Name="freeInfo" InitialValue="(RBX::details::FreeInfo*)(&amp;impl.table[1 &lt;&lt; impl.tableBits])"/>
+        <Variable Name="freeArray" InitialValue="freeInfo->isFree + freeInfo->innerOffset"/>
+        <Variable Name="empty" InitialValue="false"/>
+        <Size>impl.itemCount</Size>
+        <Loop>
+          <Exec>empty = freeArray[i / RBX::details::FreeInfo::kBitsPerEntry] &amp; ((unsigned long long)1 &lt;&lt; (i &amp; (RBX::details::FreeInfo::kBitsPerEntry - 1)))</Exec>
+          <If Condition="!empty">
+            <Item Name="{impl.items[i].first}">impl.items[i],nr</Item>
+          </If>
+          <Exec>i = i + 1</Exec>
+        </Loop>
+      </CustomListItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::SmallSplitHashSet&lt;*,*,*,*,*&gt;">
+    <DisplayString>{{size={impl.itemCount}, capacity={impl.itemLimit}}}</DisplayString>
+    <Expand>
+      <ArrayItems Condition="($T3 &amp; RBX::details::PolicyErasable) == 0">
+        <Size>impl.itemCount</Size>
+        <ValuePointer>impl.items</ValuePointer>
+      </ArrayItems>
+      <CustomListItems Condition="($T3 &amp; RBX::details::PolicyErasable) != 0">
+        <Variable Name="i" InitialValue="0"/>
+        <Variable Name="freeInfo" InitialValue="(RBX::details::FreeInfo*)(&amp;impl.table[1 &lt;&lt; impl.tableBits])"/>
+        <Variable Name="freeArray" InitialValue="freeInfo->isFree + freeInfo->innerOffset"/>
+        <Variable Name="empty" InitialValue="false"/>
+        <Size>impl.itemCount</Size>
+        <Loop>
+          <Exec>empty = freeArray[i / RBX::details::FreeInfo::kBitsPerEntry] &amp; ((unsigned long long)1 &lt;&lt; (i &amp; (RBX::details::FreeInfo::kBitsPerEntry - 1)))</Exec>
+          <If Condition="!empty">
+            <Item>impl.items[i]</Item>
+          </If>
+          <Exec>i = i + 1</Exec>
+        </Loop>
+      </CustomListItems>
+    </Expand>
+  </Type>
+  
+  <Type Name="rapidjson110::GenericValue&lt;*,*&gt;">
+    <DisplayString Condition='data_.f.flags == 0'>null</DisplayString>
+    <DisplayString Condition='data_.f.flags == 9'>false</DisplayString>
+    <DisplayString Condition='data_.f.flags == 10'>true</DisplayString>
+    <DisplayString Condition='data_.f.flags == 3'>Object</DisplayString>
+    <DisplayString Condition='data_.f.flags == 4'>Array</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x20'>int {data_.n.i.i}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x40'>uint {data_.n.u.u}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x80'>int64 {data_.n.i64}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x100'>uint64 {data_.n.u64}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x200'>double {data_.n.d}</DisplayString>
+    <DisplayString Condition='(data_.f.flags &amp; 0x1400) == 0x1400'>shortstring {data_.ss.str,na}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x400 &amp;&amp; sizeof(void*) == 8'>string {($T1::Ch*)((size_t)data_.s.str &amp; 0x0000ffffffffffffull),[data_.s.length]na}</DisplayString>
+    <DisplayString Condition='data_.f.flags &amp; 0x400 &amp;&amp; sizeof(void*) == 4'>string {data_.s.str,[data_.s.length]na}</DisplayString>
+    <DisplayString>????</DisplayString>
+
+    <Expand>
+      <Synthetic Name='Count' Condition='data_.f.flags == 3'>
+        <DisplayString>{data_.o.size}</DisplayString>
+      </Synthetic>
+      <ArrayItems Condition='data_.f.flags == 3 &amp;&amp; sizeof(void*) == 8'>
+        <Size>data_.o.size</Size>
+        <ValuePointer>(rapidjson110::GenericMember&lt;$T1,$T2&gt;*)((size_t)data_.o.members &amp; 0x0000ffffffffffffull)</ValuePointer>
+      </ArrayItems>
+      <ArrayItems Condition='data_.f.flags == 3 &amp;&amp; sizeof(void*) == 4'>
+        <Size>data_.o.size</Size>
+        <ValuePointer>data_.o.members</ValuePointer>
+      </ArrayItems>
+
+      <Synthetic Name='Length' Condition='data_.f.flags == 4'>
+        <DisplayString>{data_.a.size}</DisplayString>
+      </Synthetic>
+      <ArrayItems Condition='data_.f.flags == 4 &amp;&amp; sizeof(void*) == 8'>
+        <Size>data_.a.size</Size>
+        <ValuePointer>(rapidjson110::GenericValue&lt;$T1,$T2&gt;*)((size_t)data_.a.elements &amp; 0x0000ffffffffffffull)</ValuePointer>
+      </ArrayItems>
+      <ArrayItems Condition='data_.f.flags == 4 &amp;&amp; sizeof(void*) == 4'>
+        <Size>data_.a.size</Size>
+        <ValuePointer>data_.a.elements</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::json::Value">
+    <DisplayString Condition='isDead'>DEAD</DisplayString>
+    <DisplayString Condition='!isDead'>{value}</DisplayString>
+
+    <Expand>
+      <Item Name='v' Condition='!isDead'>
+        *value
+      </Item>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::SmallVector&lt;*,*,&gt;">
+    <Expand>
+      <Item Name="[size]">Size</Item>
+      <Item Name="[capacity]">Capacity</Item>
+      <Item Name="[sbo_used]">BeginX == InlineElts</Item>
+      <ArrayItems>
+        <Size>Size</Size>
+        <ValuePointer>($T1*)BeginX</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::subsysDetail::SubsystemHandleImpl">
+    <Expand>
+      <Item Name="[refcount]">refsAndFlags.value() &amp; (size_t)(RBX::subsysDetail::SubsystemHandleImpl::DestroyingInstance - 1)</Item>
+      <Item Name="[is_being_destroyed]">refsAndFlags.value() &amp; ~(size_t)(RBX::subsysDetail::SubsystemHandleImpl::DestroyingInstance - 1) == (size_t)(RBX::subsysDetail::SubsystemHandleImpl::DestroyingInstance)</Item>
+      <Item Name="[last_ref_line]" Condition="(refsAndFlags.value() &amp; (size_t)(RBX::subsysDetail::SubsystemHandleImpl::DestroyingInstance - 1)) == 1">(void*)returnAddressesCombined.value(),na</Item>
+      <Item Name="instance">instance</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::details::SplitHashTable&lt;*&gt;">
+    <DisplayString>Size: {itemCount} Capacity: {itemLimit} </DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>itemCount</Size>
+        <ValuePointer>items</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+
+  <Type Name="RBX::bitset&lt;*&gt;">
+    <Expand>
+      <Item Name="[size]">$T1</Item>
+      <CustomListItems>
+        <Variable Name="i" InitialValue="0"/>
+        <Size>$T1</Size>
+        <Loop>
+          <If Condition="i != $T1">
+            <Item>(bitArray[i / 64] >> (i % 64))&amp;1</Item>
+          </If>
+          <Exec>i = i + 1</Exec>
+        </Loop>
+      </CustomListItems>
+    </Expand>
+  </Type>
+
+  <Type Name="RBX::AuroraStateTable">
+    <Expand>
+      <CustomListItems>
+        <Variable Name="i" InitialValue="0"/>
+        <Size>schema->fieldVec.size()</Size>
+        <Loop>
+            <Item Name="{schema->fieldVec[i].name,sb}">schemaData[i]</Item>
+          <Exec>i = i + 1</Exec>
+        </Loop>
+      </CustomListItems>
+      <Item Name="[numFields]">schema->fieldVec.size()</Item>
+      <Item Name="[modifiedFields]">modifiedFields</Item>
+      <Item Name="[schema]">*schema</Item>
+    </Expand>
+  </Type>
+
+</AutoVisualizer>

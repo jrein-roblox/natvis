@@ -1,0 +1,5 @@
+# Roblox LLDB formatters (see lldb/roblox_formatters.py).
+# Requires in ~/.lldbinit:
+#   settings set target.load-cwd-lldbinit true
+
+command script import ./lldb/roblox_formatters.py

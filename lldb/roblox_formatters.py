@@ -44,7 +44,7 @@ _real_import = builtins.__import__
 
 def _lldb_formatters_compat_import(name, globals=None, locals=None, fromlist=(), level=0):
     try:
-        return _real_import(name, globals, locals, fromlist, level)
+        result = _real_import(name, globals, locals, fromlist, level)
     except ModuleNotFoundError as exc:
         if "'lldb_formatters' is not a package" not in str(exc):
             raise
@@ -66,10 +66,97 @@ def _lldb_formatters_compat_import(name, globals=None, locals=None, fromlist=(),
                 sys.modules[fullname] = stub
                 if lf is not None:
                     setattr(lf, attr, stub)
-        return _real_import(name, globals, locals, fromlist, level)
+        result = _real_import(name, globals, locals, fromlist, level)
+    _maybe_patch_rbx_formatters()
+    return result
 
 
 builtins.__import__ = _lldb_formatters_compat_import
+
+
+# ---------------------------------------------------------------------------
+# Performance patches for rbx_lldb_formatters (game-engine package)
+#
+# These are applied via the import hook above the moment
+# rbx_lldb_formatters.formatters_common is loaded — before the package's
+# `from .formatters_common import *` rebinds names in the package namespace —
+# so LLDB ends up registering the improved versions.
+# ---------------------------------------------------------------------------
+
+def _rbx_get_int_member(valobj: lldb.SBValue, name: str, default: int = 0) -> int:
+    child = valobj.GetChildMemberWithName(name)
+    v = child.GetValue() if child.IsValid() else None
+    return int(v) if v is not None else default
+
+
+def _sshm_improved_update(self) -> None:
+    """Drop-in replacement for SmallSplitHashMap_SyntheticProvider.update.
+
+    Fixes two issues in the original:
+    - Each field was fetched via GetChildMemberWithName twice (once for the
+      null-check, once for the value).
+    - The table scan looped over every bucket (O(table_size)) even when only a
+      handful of items are present.  We now exit as soon as itemCount valid
+      indices are found (O(live_items) in the common case).
+    """
+    self.valid_items_indices = set()
+    self.items = self.valobj.GetChildMemberWithName("items")
+    self.item_type = self.items.GetType().GetPointeeType()
+    self.item_size = self.item_type.GetByteSize()
+    self.item_limit = _rbx_get_int_member(self.valobj, "itemLimit")
+    self.item_mask  = _rbx_get_int_member(self.valobj, "itemMask")
+    self.table_bits = _rbx_get_int_member(self.valobj, "tableBits")
+    if self.table_bits == 0:
+        return
+
+    self.table_num_elements = 1 << self.table_bits
+    self.table = self.valobj.GetChildMemberWithName("table")
+    self.table_element_type = self.table.GetType().GetPointeeType()
+    self.table_element_size = self.table_element_type.GetByteSize()
+
+    item_count = _rbx_get_int_member(self.valobj, "itemCount")
+    for i in range(self.table_num_elements):
+        offset = i * self.table_element_size
+        table_element_value = int(
+            self.table.CreateChildAtOffset(f"[{i}]", offset, self.table_element_type).GetValue()
+        )
+        items_idx = table_element_value & self.item_mask
+        if items_idx < self.item_limit:
+            self.valid_items_indices.add(items_idx)
+            if len(self.valid_items_indices) >= item_count:
+                break
+
+
+def _sshm_improved_summary(valobj: lldb.SBValue, internal_dict={}) -> str:
+    """Read itemCount/itemLimit directly — no table scan needed for the summary."""
+    impl = valobj.GetNonSyntheticValue().GetChildMemberWithName("impl")
+    return (
+        f"itemCount={_rbx_get_int_member(impl, 'itemCount')}, "
+        f"itemLimit={_rbx_get_int_member(impl, 'itemLimit')},"
+    )
+
+
+def _maybe_patch_rbx_formatters() -> None:
+    """Patch SmallSplitHashMap once rbx_lldb_formatters.formatters_common is loaded.
+
+    Called after every import through our hook; the guard makes it a no-op
+    after the first successful patch.
+    """
+    fc = sys.modules.get("rbx_lldb_formatters.formatters_common")
+    if fc is None or getattr(fc, "_natvis_patched", False):
+        return
+    fc._natvis_patched = True
+
+    # Mutate the class in-place so the patch survives the subsequent
+    # `from .formatters_common import *` rebinding in __init__.py.
+    fc.SmallSplitHashMap_SyntheticProvider.update = _sshm_improved_update
+
+    # Replace the module-level function while we're still inside the
+    # __import__ call for formatters_common, before `import *` copies
+    # names into the rbx_lldb_formatters package namespace.
+    fc.SmallSplitHashMap_SummaryProvider = _sshm_improved_summary
+
+    _log("patched SmallSplitHashMap formatters")
 
 
 # ---------------------------------------------------------------------------

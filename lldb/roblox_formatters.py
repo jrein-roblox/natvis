@@ -239,8 +239,21 @@ def _value_as_instance_record(valobj: lldb.SBValue) -> Optional[lldb.SBValue]:
 
 
 def rbx_instance_family_name(valobj: lldb.SBValue, internal_dict) -> Optional[str]:
-    if not _inherits_rbx_instance(valobj.GetType()):
-        return None
+    t = valobj.GetType()
+    canonical = _canonical_class_type(t)
+
+    if not _is_record_type(canonical):
+        # Non-record types (enums, scalars) matched by the broad regex.
+        # Returning None here causes CLion's LLDB to display "none" rather
+        # than falling through to the default enum-name display.
+        # Delegate back to LLDB's own value string (e.g. "NormalId::Right").
+        return valobj.GetValue() or ""
+
+    if not _inherits_rbx_instance(t):
+        # A non-Instance RBX struct/class: return empty string so the
+        # formatter doesn't clobber the default struct display with "none".
+        return ""
+
     rec = _value_as_instance_record(valobj)
     if rec is None:
         return "null"

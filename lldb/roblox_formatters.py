@@ -98,10 +98,25 @@ def _is_record_type(t: lldb.SBType) -> bool:
     return tc in (lldb.eTypeClassClass, lldb.eTypeClassStruct)
 
 
+# Cache results of inheritance walks keyed by canonical type name.
+# Type names are stable within a session so this is safe across steps.
+_instance_cache: dict[str, bool] = {}
+
+
 def _inherits_rbx_instance(sbtype: lldb.SBType) -> bool:
     t = _canonical_class_type(sbtype)
     if not t.IsValid() or not _is_record_type(t):
         return False
+    name = t.GetName() or ""
+    if name in _instance_cache:
+        return _instance_cache[name]
+    result = _inherits_rbx_instance_walk(t)
+    if name:
+        _instance_cache[name] = result
+    return result
+
+
+def _inherits_rbx_instance_walk(t: lldb.SBType) -> bool:
     seen: Set[str] = set()
     stack = [t]
     while stack:
@@ -271,7 +286,7 @@ def rbx_instance_family_name(valobj: lldb.SBValue, internal_dict) -> Optional[st
 def _shared_ptr_get_ptr(val: lldb.SBValue) -> lldb.SBValue:
     if not val.IsValid():
         return lldb.SBValue()
-    for path in (("_Ptr",), ("_Mypair", "_Myval2"), ("__ptr_",)):
+    for path in (("__ptr_",), ("_Ptr",), ("_Mypair", "_Myval2")):
         cur = val
         ok = True
         for p in path:
